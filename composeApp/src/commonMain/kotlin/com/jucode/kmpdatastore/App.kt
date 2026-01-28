@@ -22,13 +22,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
         var showContent by remember { mutableStateOf(false) }
-        var nameText by remember { mutableStateOf("") }
+
+        val dataStore = rememberDataStore()
+
+        val viewModel = viewModel {
+            AppViewModel(dataStore)
+        }
+
+        val nameText by viewModel.name.collectAsStateWithLifecycle()
 
         Column(
             modifier = Modifier
@@ -39,9 +48,11 @@ fun App() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             TextField(
-                value = nameText,
-                onValueChange = { nameText = it },
-                label = { Text("Name") },
+                value = nameText?: "",
+                onValueChange = {
+                    viewModel.setNewName(it)
+                },
+                label = { Text("Enter Name here") },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
             )
             Spacer(modifier = Modifier.height(20.dp))
