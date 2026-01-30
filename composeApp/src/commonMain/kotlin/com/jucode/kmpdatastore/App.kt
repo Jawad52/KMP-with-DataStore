@@ -29,7 +29,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
 
         val dataStore = rememberDataStore()
 
@@ -39,6 +38,8 @@ fun App() {
 
         val nameText by viewModel.name.collectAsStateWithLifecycle()
 
+        var name by remember { mutableStateOf("") }
+
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primaryContainer)
@@ -47,16 +48,20 @@ fun App() {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Text(text =  nameText?: "")
+            Spacer(modifier = Modifier.height(20.dp))
             TextField(
-                value = nameText?: "",
+                value = name,
                 onValueChange = {
-                    viewModel.setNewName(it)
+                    name = it
                 },
                 label = { Text("Enter Name here") },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
             )
             Spacer(modifier = Modifier.height(20.dp))
-            Button(onClick = { showContent = !showContent }) {
+            Button(onClick = {
+                viewModel.setNewName(name)
+            }) {
                 Text("Save Name")
             }
         }
